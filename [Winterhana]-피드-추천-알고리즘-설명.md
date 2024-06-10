@@ -217,3 +217,14 @@ public List<FeedSummaryDto> getFeedListByBuilding(String memberId, int buildingI
     return feedListByBuilding;
 }
 ```
+
+## 참고 자료
+[mahout homepage](https://mahout.apache.org/)
+
+[Mahout으로 빠르게 추천 시스템 구현하기](https://velog.io/@peppermint100/Mahout%EC%9C%BC%EB%A1%9C-%EB%B9%A0%EB%A5%B4%EA%B2%8C-%EC%B6%94%EC%B2%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%ED%98%84%ED%95%98%EA%B8%B0)
+
+[mahout-integreation 0.13.0 API](https://mahout.apache.org/docs/0.13.0/api/docs/mahout-integration/)
+
+[mahout-mr 0.13.0 API](https://mahout.apache.org/docs/0.13.0/api/docs/mahout-mr/)
+
+[[Python/ML] 스케일링(Scaling) Min-Max Scaling / Standard Scaling](https://leehah0908.tistory.com/2)
