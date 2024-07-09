@@ -194,25 +194,41 @@ List<Feed> findFeedWithLikesFirst(@Param("member") Member member, @Param("buildi
 2) FeedServiceImpl
 ```
 @Override
-public List<FeedSummaryDto> getFeedListByBuilding(String memberId, int buildingId) {
-    Member member = Member.builder().memberId(memberId).build();
+public List<FeedSummaryDto> getFeedListByBuilding(String memberId, int buildingId, int page, int pageSize) {
+    Pageable pageable = PageRequest.of(page, pageSize);
+
     Building building = Building.builder().buildingId(buildingId).build();
     List<Feed> entities = new ArrayList<>();
 
-    FeedRecommendationMemberId.initData(feedStatisticsService.getMemberLikeTag());
+    FeedRecommendationMemberId.initData(feedMyBatisRepository.getMemberLikeTag());
     List<String> memberIdList = FeedRecommendationMemberId.getMemberLikeTagsRecommendation(memberId);
+
+    System.out.println("size : " + memberIdList.size());
 
     // 추천 맴버가 없다면 빌딩 그대로 보여주기
     if(memberIdList == null || memberIdList.isEmpty()) {
-        entities = feedRepository.findByBuildingAndActivatedTrue(building);
+        entities = feedRepository.findByBuildingAndActivatedTrueOrderByWrittenTimeDesc(building, pageable);
     } else {
+        System.out.println("recommend start");
         Random rand = new Random();
-        String recommandMemberId = memberIdList.get(rand.nextInt(memberIdList.size()));
+        String recommandMemberId = memberIdList.get(rand.nextInt(memberIdList.size() - 1));
+        Member recommandMember = Member.builder().memberId(recommandMemberId).build();
 
-        entities = feedRepository.findFeedWithLikesFirst(member, building);
+
+        entities = feedRepository.findFeedWithLikesFirst(recommandMember, building, pageable);
+        Optional<Member> recommendMemberInfo = memberRepository.findMemberById(recommandMemberId);
+        String recommendMemberNickname = recommendMemberInfo.orElse(Member.builder().nickname("Error").build()).getNickname();
+
+        List<Integer> recommandMemberFeedIdList = zzimRepository.getFeedIdByMemberIdAndZzimType(recommandMemberId, ZzimType.LIKE);
+
+        for (Feed feed : entities) {
+            if(recommandMemberFeedIdList.contains(feed.getFeedId())) {
+                feed.setRecommendMember(recommendMemberNickname);
+            }
+        }
     }
 
-    List<FeedSummaryDto> feedListByBuilding = FeedSummaryDto.toDtoList(entities);
+    List<FeedSummaryDto> feedListByBuilding = setFeedSummaryDtoInfo(memberId, FeedSummaryDto.toDtoList(entities));
 
     return feedListByBuilding;
 }
