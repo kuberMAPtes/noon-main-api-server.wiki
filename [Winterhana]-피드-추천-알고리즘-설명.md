@@ -209,11 +209,9 @@ public List<FeedSummaryDto> getFeedListByBuilding(String memberId, int buildingI
     if(memberIdList == null || memberIdList.isEmpty()) {
         entities = feedRepository.findByBuildingAndActivatedTrueOrderByWrittenTimeDesc(building, pageable);
     } else {
-        System.out.println("recommend start");
         Random rand = new Random();
         String recommandMemberId = memberIdList.get(rand.nextInt(memberIdList.size() - 1));
         Member recommandMember = Member.builder().memberId(recommandMemberId).build();
-
 
         entities = feedRepository.findFeedWithLikesFirst(recommandMember, building, pageable);
         Optional<Member> recommendMemberInfo = memberRepository.findMemberById(recommandMemberId);
